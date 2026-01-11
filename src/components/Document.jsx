@@ -1,8 +1,9 @@
 import React from "react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import searchIcon from "../assets/search.png";
 import moreIcon from "../assets/dot.png";
 import iconRight from "../assets/right-icon.svg";
+const STORAGE_KEY = "my_documents";
 
 function StatusBadge({ status }) {
   if (status === "needs_signing") {
@@ -13,7 +14,7 @@ function StatusBadge({ status }) {
     );
   }
 
-  if (status === "pending_1") {
+  if (status === "pending") {
     return (
       <div>
         <span className="bg-gray-200 text-gray-600 text-xs px-3 py-1 rounded-full">
@@ -21,19 +22,6 @@ function StatusBadge({ status }) {
         </span>
         <p className="text-xs text-gray-400 italic mt-1">
           Waiting for 1 person
-        </p>
-      </div>
-    );
-  }
-
-  if (status === "pending_2") {
-    return (
-      <div>
-        <span className="bg-gray-200 text-gray-600 text-xs px-3 py-1 rounded-full">
-          Pending
-        </span>
-        <p className="text-xs text-gray-400 italic mt-1">
-          Waiting for 2 people
         </p>
       </div>
     );
@@ -60,14 +48,23 @@ function ActionButton({ status }) {
 export default function Document() {
   const [search, setSearch] = useState("");
   const [name, setName] = useState("");
-  const [documents, setDocuments] = useState([
-    { id: 1, name: "Title of Document Goes Here", status: "needs_signing" },
-    { id: 2, name: "ok okok ok", status: "pending_1" },
-    { id: 3, name: "siddhant document", status: "pending_2" },
-    { id: 4, name: "documentsss", status: "completed" },
-    { id: 5, name: "cbsndaxjna", status: "completed" },
-    { id: 6, name: "Purchase Order", status: "completed" },
-  ]);
+  const [documents, setDocuments] = useState(() => {
+    const storedDocs = localStorage.getItem(STORAGE_KEY);
+    return storedDocs
+      ? JSON.parse(storedDocs)
+      : [
+          { id: 1, name: "Title of Document Goes Here", status: "needs_signing" },
+          { id: 2, name: "ok okok ok", status: "pending" },
+          { id: 3, name: "siddhant document", status: "pending" },
+          { id: 4, name: "documentsss", status: "completed" },
+          { id: 5, name: "cbsndaxjna", status: "completed" },
+          { id: 6, name: "Purchase Order", status: "completed" },
+        ];
+  });
+
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(documents));
+  }, [documents]);
 
   const filteredDocuments = documents.filter((doc) =>
     doc.name.toLowerCase().includes(search.toLowerCase())
@@ -82,7 +79,7 @@ export default function Document() {
       {
         id: prev.length + 1,
         name: name,
-        status: "pending_1",
+        status: "pending",
       },
     ]);
 
