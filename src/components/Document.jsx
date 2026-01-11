@@ -48,6 +48,7 @@ function ActionButton({ status }) {
 export default function Document() {
   const [search, setSearch] = useState("");
   const [name, setName] = useState("");
+  const [status, setStatus] = useState("pending");
   const [documents, setDocuments] = useState(() => {
     const storedDocs = localStorage.getItem(STORAGE_KEY);
     return storedDocs
@@ -83,7 +84,7 @@ export default function Document() {
       {
         id: prev.length + 1,
         name: name,
-        status: "pending",
+        status: status,
       },
     ]);
 
@@ -107,19 +108,31 @@ export default function Document() {
       {/* Header */}
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-3xl font-serif text-gray-900">My Documents</h1>
-        <input
-          type="text"
-          placeholder="Enter document name"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          className="border border-gray-300 rounded-md pl-4 pr-10 py-2 text-sm w-64"
-        />
-        <button
-          onClick={addDocument}
-          className="bg-green-600 px-2 py-2 rounded-lg text-white cursor-pointer hover:bg-green-400 transition duration-300"
-        >
-          Add Document
-        </button>
+
+        <div className="flex gap-4">
+          <input
+            type="text"
+            placeholder="Enter document name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            className="border border-gray-300 rounded-md pl-4 pr-10 py-2 text-sm w-64"
+          />
+          <select
+            value={status}
+            onChange={(e) => setStatus(e.target.value)}
+            className="border border-gray-300 rounded-md px-3 py-2 text-sm"
+          >
+            <option value="needs_signing">Needs Signing</option>
+            <option value="pending">Pending</option>
+            <option value="completed">Completed</option>
+          </select>
+          <button
+            onClick={addDocument}
+            className="bg-green-600 px-2 py-2 rounded-lg text-white cursor-pointer hover:bg-green-400 transition duration-300"
+          >
+            Add Document
+          </button>
+        </div>
 
         <div className="relative bg-white">
           <input
