@@ -89,6 +89,15 @@ export default function Document() {
     setName("");
   };
 
+  const deleteDocument = (id) => {
+    if (!Number.isInteger(id)) return;
+
+    setDocuments(prev =>
+      prev.filter(doc => doc.id !== id)
+    );
+
+  }
+
   return (
     <main className="flex-1 bg-[#f6f5f3] p-10">
       <div className="flex gap-2 text-sm text-gray-400 mb-4">
@@ -180,6 +189,10 @@ export default function Document() {
 
                 <td className="px-4 py-4">
                   <ActionButton status={doc.status} />
+                </td>
+
+                <td>
+                  <button className="px-2 py-2 bg bg-red-600 text-amber-50 rounded-lg cursor-pointer hover:bg-red-500 transition duration-300" onClick={()=> {deleteDocument(doc.id)}}>Delete</button>
                 </td>
 
                 <td className="px-4 py-4">
