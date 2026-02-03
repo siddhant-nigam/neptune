@@ -49,6 +49,8 @@ export default function Document() {
   const [search, setSearch] = useState("");
   const [name, setName] = useState("");
   const [status, setStatus] = useState("pending");
+  const [isEditOpen, setIsEditOpen] = useState(false);
+  const [editingDoc, setEditingDoc] = useState(null);
   const [documents, setDocuments] = useState(() => {
     const storedDocs = localStorage.getItem(STORAGE_KEY);
     return storedDocs
@@ -95,6 +97,29 @@ export default function Document() {
     if (!Number.isInteger(id)) return;
 
     setDocuments((prev) => prev.filter((doc) => doc.id !== id));
+  };
+
+  const openEditModal = (doc) => {
+    setEditingDoc({ ...doc });
+    setIsEditOpen(true);
+  };
+
+  const closeEditModal = () => {
+    setIsEditOpen(false);
+    setEditingDoc(null);
+  };
+
+  const handleEditChange = (updatedDoc, shouldSave) => {
+    if (!shouldSave) {
+      setEditingDoc(updatedDoc); // live editing
+      return;
+    }
+
+    setDocuments((prev) =>
+      prev.map((doc) => (doc.id === updatedDoc.id ? updatedDoc : doc))
+    );
+
+    closeEditModal();
   };
 
   return (
@@ -162,7 +187,7 @@ export default function Document() {
               <th className="px-4 py-3 text-left font-medium">Status</th>
               <th className="px-4 py-3 text-left font-medium">Last Modified</th>
               <th className="px-4 py-3"></th>
-              <th className="px-4 py-3 w-10"></th>
+              {/* <th className="px-4 py-3 w-10"></th> */}
             </tr>
           </thead>
 
@@ -200,6 +225,15 @@ export default function Document() {
 
                 <td className="px-4 py-4">
                   <ActionButton status={doc.status} />
+                </td>
+
+                <td>
+                  <button
+                    onClick={() => openEditModal(doc)}
+                    className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-500 transition"
+                  >
+                    Edit
+                  </button>
                 </td>
 
                 <td>
