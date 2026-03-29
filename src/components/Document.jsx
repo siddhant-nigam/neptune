@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import searchIcon from "../assets/search.png";
 import moreIcon from "../assets/dot.png";
 import iconRight from "../assets/right-icon.svg";
+import EditDocumentModal from "./EditDocumentModal";
 const STORAGE_KEY = "my_documents";
 
 function StatusBadge({ status }) {
@@ -95,6 +96,22 @@ export default function Document() {
     if (!Number.isInteger(id)) return;
 
     setDocuments((prev) => prev.filter((doc) => doc.id !== id));
+  };
+
+  const [isEditOpen, setIsEditOpen] = useState(false);
+  const [editingDoc, setEditingDoc] = useState(null);
+
+  const openEditModal = (doc) => {
+    setEditingDoc({ ...doc });
+    setIsEditOpen(true);
+  };
+
+  const handleEditSave = (updatedDoc) => {
+    setDocuments((prev) =>
+      prev.map((doc) => (doc.id === updatedDoc.id ? updatedDoc : doc))
+    );
+    setIsEditOpen(false);
+    setEditingDoc(null);
   };
 
   return (
@@ -202,9 +219,15 @@ export default function Document() {
                   <ActionButton status={doc.status} />
                 </td>
 
-                <td>
+                <td className="flex gap-2 items-center py-4">
                   <button
-                    className="px-2 py-2 bg bg-red-600 text-amber-50 rounded-lg cursor-pointer hover:bg-red-500 transition duration-300"
+                    onClick={() => openEditModal(doc)}
+                    className="px-2 py-2 bg-blue-600 text-white rounded-lg cursor-pointer hover:bg-blue-500 transition duration-300"
+                  >
+                    Update
+                  </button>
+                  <button
+                    className="px-2 py-2 bg-red-600 text-amber-50 rounded-lg cursor-pointer hover:bg-red-500 transition duration-300"
                     onClick={() => {
                       deleteDocument(doc.id);
                     }}
@@ -225,6 +248,15 @@ export default function Document() {
           </tbody>
         </table>
       </div>
+      <EditDocumentModal
+        isOpen={isEditOpen}
+        document={editingDoc}
+        onClose={() => {
+          setIsEditOpen(false);
+          setEditingDoc(null);
+        }}
+        onSave={handleEditSave}
+      />
     </main>
   );
 }
